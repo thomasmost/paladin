@@ -326,8 +326,13 @@ impl TabHostApi for TabHost {
     }
 
     fn input(&self, tab: TabId, input: EngineInput) {
+        // Files dragged in from another application map to nothing: Servo
+        // 0.7.0's embedder API has no drop target to feed.
+        let Some(event) = to_servo(input) else {
+            return;
+        };
         self.with(tab, |w| {
-            w.notify_input_event(to_servo(input));
+            w.notify_input_event(event);
         });
     }
 

@@ -14,8 +14,8 @@ use servo::{
 /// each pointer event are not passed through. The shell releases held
 /// modifiers in the page when the window loses focus, which keeps
 /// Servo's own state right.
-pub(crate) fn to_servo(input: EngineInput) -> InputEvent {
-    match input {
+pub(crate) fn to_servo(input: EngineInput) -> Option<InputEvent> {
+    Some(match input {
         EngineInput::MouseMove { x, y, .. } => {
             InputEvent::MouseMove(MouseMoveEvent::new(DevicePoint::new(x, y).into()))
         }
@@ -63,7 +63,10 @@ pub(crate) fn to_servo(input: EngineInput) -> InputEvent {
         EngineInput::ImePreedit(text) => composition(CompositionState::Update, text),
         EngineInput::ImeCommit(text) => composition(CompositionState::End, text),
         EngineInput::ImeDismissed => InputEvent::Ime(ImeEvent::Dismissed),
-    }
+        EngineInput::FilesHovered { .. }
+        | EngineInput::FilesLeft
+        | EngineInput::FilesDropped { .. } => return None,
+    })
 }
 
 fn composition(state: CompositionState, data: String) -> InputEvent {
@@ -99,7 +102,7 @@ mod tests {
 
     #[test]
     fn mouse_move_carries_the_position() {
-        let InputEvent::MouseMove(event) = to_servo(EngineInput::MouseMove {
+        let Some(InputEvent::MouseMove(event)) = to_servo(EngineInput::MouseMove {
             x: 12.5,
             y: 40.0,
             modifiers: Default::default(),
@@ -133,7 +136,7 @@ mod tests {
                     y: 4.0,
                     modifiers: Default::default(),
                 };
-                let InputEvent::MouseButton(event) = to_servo(input) else {
+                let Some(InputEvent::MouseButton(event)) = to_servo(input) else {
                     panic!("expected MouseButton");
                 };
                 assert_eq!(event.action, expected_action, "{button:?} {action:?}");
@@ -145,7 +148,7 @@ mod tests {
 
     #[test]
     fn mouse_left_maps_to_leaving_the_viewport() {
-        let InputEvent::MouseLeftViewport(event) = to_servo(EngineInput::MouseLeft) else {
+        let Some(InputEvent::MouseLeftViewport(event)) = to_servo(EngineInput::MouseLeft) else {
             panic!("expected MouseLeftViewport");
         };
         assert!(!event.focus_moving_to_another_iframe);
@@ -160,7 +163,7 @@ mod tests {
             y: 6.0,
             modifiers: Default::default(),
         };
-        let InputEvent::Wheel(event) = to_servo(input) else {
+        let Some(InputEvent::Wheel(event)) = to_servo(input) else {
             panic!("expected Wheel");
         };
         assert_eq!(event.delta.x, -2.0);
@@ -180,7 +183,7 @@ mod tests {
             modifiers: Modifiers::SHIFT,
             repeat: true,
         };
-        let InputEvent::Keyboard(event) = to_servo(EngineInput::Key(input)) else {
+        let Some(InputEvent::Keyboard(event)) = to_servo(EngineInput::Key(input)) else {
             panic!("expected Keyboard");
         };
         let key = &event.event;
@@ -203,7 +206,7 @@ mod tests {
             modifiers: Modifiers::empty(),
             repeat: false,
         };
-        let InputEvent::Keyboard(event) = to_servo(EngineInput::Key(input)) else {
+        let Some(InputEvent::Keyboard(event)) = to_servo(EngineInput::Key(input)) else {
             panic!("expected Keyboard");
         };
         assert_eq!(event.event.state, KeyState::Up);
@@ -214,15 +217,15 @@ mod tests {
     #[test]
     fn ime_start_preedit_and_commit_map_to_composition_states() {
         assert_eq!(
-            composition_of(to_servo(EngineInput::ImeStart)),
+            composition_of(to_servo(EngineInput::ImeStart).unwrap()),
             (CompositionState::Start, String::new())
         );
         assert_eq!(
-            composition_of(to_servo(EngineInput::ImePreedit("ni".into()))),
+            composition_of(to_servo(EngineInput::ImePreedit("ni".into())).unwrap()),
             (CompositionState::Update, "ni".to_owned())
         );
         assert_eq!(
-            composition_of(to_servo(EngineInput::ImeCommit("你".into()))),
+            composition_of(to_servo(EngineInput::ImeCommit("你".into())).unwrap()),
             (CompositionState::End, "你".to_owned())
         );
     }
@@ -231,7 +234,12 @@ mod tests {
     fn ime_dismissed_maps_to_dismissed() {
         assert!(matches!(
             to_servo(EngineInput::ImeDismissed),
-            InputEvent::Ime(ImeEvent::Dismissed)
+            Some(InputEvent::Ime(ImeEvent::Dismissed))
         ));
+    }
+
+    #[test]
+    fn files_dragged_over_the_page_map_to_nothing() {
+        assert!(to_servo(EngineInput::FilesLeft).is_none());
     }
 }

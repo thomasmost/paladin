@@ -6,7 +6,11 @@ model, the egui chrome, and the winit application come from
 with Nautilus (Chromium). This repository holds only what is Servo's: the
 engine crate, the forks, and the binary that brands it.
 
-_Last updated: 2026-11-19 (osmena's start closure takes the profile;
+_Last updated: 2026-12-08 (the osmena pins at `2106e9b`:
+`INFO.unhandled_keys` is false, `input::to_servo` answers nothing for
+files dragged in, `main` makes neither of osmena's diagnostics calls;
+see the status section of that date; before that 2026-11-19, osmena's
+start closure takes the profile;
 Paladin stays one process per profile, `INFO.profiles_in_process` is
 false; before that 2026-11-08, blocked sites over Servo's navigation hook
 (osmena's list and block page; frames too, S15); before that osmena's
@@ -275,6 +279,43 @@ A task is complete only when:
   issues Paladin depends on and the features each one blocks. Add an entry
   when a bug or feature turns out to be upstream; re-check every `S` entry on
   a Servo bump.
+
+## Status and handoff (2026-12-08, the osmena pins at `2106e9b`)
+
+The pins moved from `13b073b` to `2106e9b`, 189 osmena commits: the
+`rev`s of `Cargo.toml` and the five osmena `source` lines of
+`Cargo.lock`, edited by hand (osmena's dependencies did not change
+between the two; with the local patch table every cargo command drops
+those lines, so restore the lock before a commit). What the newer
+shell needed here:
+
+- `INFO.unhandled_keys: false` (`engine.rs`): Servo 0.7.0 does not say
+  which keys a page left alone, so a shortcut's key runs the browser's
+  command at once, as before.
+- `input::to_servo` returns an `Option`, `None` for
+  `EngineInput::FilesHovered`, `FilesLeft` and `FilesDropped`, which
+  `TabHost::input` drops: there is no drop target to feed.
+- Nothing else. `main` makes neither of osmena's diagnostics calls
+  (`watch_if_asked`, `install_logger`): Servo's logger must be the
+  process's only one (`Engine::new`), and osmena's README says what a
+  browser without them gets. `TabHost::ask_sleep`, `set_covered`,
+  `diagnose`, `reset_input` and `end_unresponsive` are the trait's
+  defaults, so no tab sleeps and the snapshot has no engine facts.
+
+Verified on the Mac (Apple silicon), against the local osmena checkout
+at `2106e9b` through the patch table: `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets -- -D warnings`, and
+`cargo test --workspace` (paladin-engine 19 passed, `headless` 1,
+`web_animations` 1). A debug build run once on a scratch `--data-dir`
+with `--exit-after 10` on example.com: exit 0, the quit line naming
+the tab with a title of 14 characters, and a `diagnostics/` folder
+with its README and a run log ending `# clean exit`.
+
+Not verified: anything by hand (the Diagnostics panel, the Tab sleep
+row, a covered window coming back with its page through Servo's GL
+blit, the macOS Edit menu, tab drags); a release build; Windows; the
+lock file outside the patch table, which CI will be the first to
+build.
 
 ## Status and handoff (2026-11-19, osmena's profiles in one process)
 

@@ -36,6 +36,9 @@ pub static INFO: EngineInfo = EngineInfo {
     // Servo's options and preferences (the profile's directory among
     // them) are process-global: another profile is another process.
     profiles_in_process: false,
+    // Servo 0.7.0 does not say which keys a page left alone, so a
+    // shortcut's key runs the browser's command and never reaches the page.
+    unhandled_keys: false,
 };
 
 #[derive(Clone)]

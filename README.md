@@ -416,6 +416,14 @@ Upstream causes and the features they block are tracked in
 `docs/upstream-issues.md`.
 
 - No audio or video playback (Servo's `media-gstreamer` feature is off).
+- Tabs do not sleep: the engine answers no sleep question, so the
+  settings window's "Tab sleep" row changes nothing yet.
+- A page never gets a browser shortcut's key first (Servo does not say
+  which keys a page left alone), and files dragged in from another
+  application are not dropped on the page.
+- The diagnostics run log has the shell's journal but not the engine's
+  log lines, and no exit watcher runs (Servo's logger must be the only
+  one in the process).
 - Textareas sized by their `rows` attribute are shorter than in other
   browsers (Servo uses rows × font size, not rows × line height), so one-row
   fields such as Google's search box cut off descenders.

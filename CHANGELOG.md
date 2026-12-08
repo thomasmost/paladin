@@ -6,8 +6,27 @@ releases yet; `Unreleased` holds everything on `main`.
 
 ## [Unreleased]
 
+### Added
+
+- The Diagnostics panel, from the View and window menus and by its
+  shortcut, with a `diagnostics/` folder in the data directory: a run
+  log, and a report of a panic, a hang, a stuck pointer or a crashed
+  tab (osmena `2106e9b`; its README says what each file is). Paladin
+  does not hand its logger to the recorder, since Servo's must be the
+  process's only one, so the run log has the shell's journal and not
+  the engine's log lines, and a run that dies is written up at the
+  next start.
+- A "Tab sleep" row in the settings window. Paladin answers no sleep
+  question yet, so no tab sleeps whatever the row says.
+
 ### Changed
 
+- A window that is covered or minimised draws nothing until it is seen
+  again, and the tab strip's spinner turns for the active tab only
+  (osmena).
+- An editing command picked from the macOS menu bar goes where the key
+  would: to a field of the chrome that has the keyboard, else to the
+  page (osmena).
 - Tabs dragged off the strip and let go over their own window (over
   the page, say) open in a new window there; it used to do nothing.
   Dropping every tab of a window on that window still does nothing.
@@ -75,6 +94,9 @@ releases yet; `Unreleased` holds everything on `main`.
   panel, so the mosaic has no hole.
 
 ### Fixed
+
+- Opening the bookmark popover and pressing beside it no longer hangs
+  the browser (osmena).
 
 - A folder's chip no longer sits on top of one of its window's tabs.
   A folder and a tab that happened to carry the same number inside
