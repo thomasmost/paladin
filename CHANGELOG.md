@@ -95,6 +95,12 @@ releases yet; `Unreleased` holds everything on `main`.
 
 ### Fixed
 
+- The macOS download opens. The bundle in the `.dmg` and in the update's
+  zip had no signature over its contents, and macOS refused a downloaded
+  copy as "damaged". CI now signs the bundle ad hoc and rebuilds the
+  image around it (`ci/sign-mac.sh`). It is still not notarized: on the
+  first launch macOS says it cannot check the app, and System Settings >
+  Privacy & Security offers "Open Anyway".
 - Opening the bookmark popover and pressing beside it no longer hangs
   the browser (osmena).
 

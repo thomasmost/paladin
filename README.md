@@ -348,6 +348,7 @@ or engine glue. Each item must pass.
 cargo build --release -p paladin
 cargo xtask angle-dlls release   # Windows only
 cargo packager --release -p paladin
+bash ci/sign-mac.sh              # macOS only
 ```
 
 `cargo packager` also runs `cargo build --release -p paladin` itself (its
@@ -357,7 +358,13 @@ the build output, and the installer picks the DLLs up from `target/release/`.
 
 Output lands in `target/release/`: `Paladin.app` and `Paladin_<version>_aarch64.dmg`
 on macOS, `paladin_<version>_x64-setup.exe` (NSIS, per-user install) on
-Windows. The bundles are unsigned. CI builds both on every push to `main` and
+Windows. The Windows installer is unsigned. The macOS bundle is signed
+ad hoc by `ci/sign-mac.sh`, which also makes the `.dmg` again around the
+signed copy; without that step macOS calls a downloaded copy "damaged"
+and will not open it. An ad-hoc signature is not a Developer ID and
+nothing is notarized, so the first launch of a downloaded copy is still
+stopped: macOS says it cannot check the app, and System Settings >
+Privacy & Security has "Open Anyway". CI builds both on every push to `main` and
 uploads them as workflow artifacts named `paladin-macos-15` and
 `paladin-windows-2025`, together with the symbol file for that build
 (`paladin.pdb` on Windows, `Paladin-arm64.dSYM.zip` on macOS; the release profile keeps

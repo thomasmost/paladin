@@ -197,6 +197,15 @@ jobs:
       # executable bits in a zipped artifact, and the .dmg contains it.
       - run: cargo packager --release -p paladin
 
+      # The packager's bundle has no signature of its own, and macOS
+      # calls a downloaded copy of it damaged: sign it ad hoc and make
+      # the image again around the signed copy (ci/sign-mac.sh says
+      # why the packager's signing is not used). Before the zip, so the
+      # update's bundle is the signed one too.
+      - if: runner.os == 'macOS'
+        name: Sign the bundle and rebuild the disk image
+        run: bash ci/sign-mac.sh target/release
+
       # The update check installs from a zip of the bundle (ditto keeps
       # the executable bits and the signature); the zip carries the
       # architecture like Nautilus's. The dSYM is zipped the same way.

@@ -6,7 +6,8 @@ model, the egui chrome, and the winit application come from
 with Nautilus (Chromium). This repository holds only what is Servo's: the
 engine crate, the forks, and the binary that brands it.
 
-_Last updated: 2026-12-08 (the osmena pins at `2106e9b`:
+_Last updated: 2026-12-09 (`ci/sign-mac.sh` signs the macOS bundle ad
+hoc and rebuilds the `.dmg`; before that 2026-12-08, the osmena pins at `2106e9b`:
 `INFO.unhandled_keys` is false, `input::to_servo` answers nothing for
 files dragged in, `main` makes neither of osmena's diagnostics calls;
 see the status section of that date; before that 2026-11-19, osmena's
@@ -65,6 +66,8 @@ Run from the repo root:
   from this step), then `cargo packager --release -p paladin`, which re-runs
   the release build (its `before-packaging-command`) and produces the
   `.app`/`.dmg` (macOS) or NSIS installer (Windows) in `target/release/`.
+  On macOS `bash ci/sign-mac.sh` then signs the bundle and makes the
+  `.dmg` again (see Conventions).
   The release profile keeps line tables (`debug = "line-tables-only"`), so
   the build also leaves `paladin.pdb` (Windows) or `paladin.dSYM` (macOS)
   there; CI uploads it with the installer and it stays out of the bundle.
@@ -233,6 +236,15 @@ Run from the repo root:
   (0.11.8 fails on formats the host can't build); the per-host default is
   app+dmg on macOS, NSIS on Windows. The `target/release/*.dll` resources glob
   assumes the default target dir and no `--target`.
+- **The macOS bundle is signed after the packager, by
+  `ci/sign-mac.sh`.** cargo-packager's bundle carries only the linker's
+  signature on the executable, which macOS reports as "damaged" on a
+  downloaded copy. The script signs the bundle ad hoc and makes the
+  `.dmg` again with `hdiutil` (the packager builds its image before
+  anything can sign the bundle, and its own `signing-identity` always
+  turns on the hardened runtime, which Servo's JIT would need
+  entitlements for). CI runs it before zipping the bundle. A Developer
+  ID signature and notarization would replace it.
 - **Every green push to `main` is a release, and the browser updates
   from it.** The `release` job tags `build-<run number>`, attaches the
   package job's artifacts (on macOS also `Paladin-macos-<arch>.zip`, a
