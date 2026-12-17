@@ -6,7 +6,10 @@ model, the egui chrome, and the winit application come from
 with Nautilus (Chromium). This repository holds only what is Servo's: the
 engine crate, the forks, and the binary that brands it.
 
-_Last updated: 2026-12-09 (`ci/sign-mac.sh` signs the macOS bundle ad
+_Last updated: 2026-12-17 (the osmena pins at `a412e6f`:
+`INFO.pinch_zoom` is false, `input::to_servo` answers nothing for
+`EngineInput::Pinch`; see the status section of that date; before
+that 2026-12-09, `ci/sign-mac.sh` signs the macOS bundle ad
 hoc and rebuilds the `.dmg`; before that 2026-12-08, the osmena pins at `2106e9b`:
 `INFO.unhandled_keys` is false, `input::to_servo` answers nothing for
 files dragged in, `main` makes neither of osmena's diagnostics calls;
@@ -291,6 +294,38 @@ A task is complete only when:
   issues Paladin depends on and the features each one blocks. Add an entry
   when a bug or feature turns out to be upstream; re-check every `S` entry on
   a Servo bump.
+
+## Status and handoff (2026-12-17, the osmena pins at `a412e6f`)
+
+The pins moved from `2106e9b` to `a412e6f`, 12 osmena commits
+(`Cargo.toml`'s four `rev`s and `Cargo.lock`'s five `source` lines, by
+hand; osmena's dependency lists did not change, only a `windows-sys`
+feature of the shell's). They bring a folder's icon and "New tab in
+folder", the address bar's leading icon, the performance round (no
+frame for a pointer move over a page, the saver's thread, kept
+suggestions, frames paced by the shell), an engine's wake served once a
+pass, the pinch, and links for another application (osmena's
+CHANGELOG). What the newer shell needed here:
+
+- `INFO.pinch_zoom: false` (`engine.rs`): Servo 0.7.0 cannot magnify a
+  page about a point, so a pinch steps the page zoom, as before.
+- `input::to_servo` answers `None` for `EngineInput::Pinch`, which is
+  sent only to an engine that says it can.
+- Nothing else. Paladin reports no `ExternalLinkRequested`, so a link
+  for another application does what it did. Its own `Surface` keeps
+  its swap interval, and osmena's frame pace runs on top of it.
+
+Verified on the Mac (Apple silicon), against the osmena worktree at
+`a412e6f` through a scoped patch table: `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets -- -D warnings`, and `cargo
+test --workspace` (paladin-engine 19 passed, `headless` 1,
+`web_animations` 1); `cargo metadata --locked` on a copy outside the
+patch table. A debug build run once on a scratch `--data-dir` with
+`--exit-after 10` on example.com: exit 0, no panic, the quit line
+naming the tab with a title of 14 characters.
+
+Not verified: anything by hand; a release build; frame pacing over
+Servo's own swap interval by eye; Windows.
 
 ## Status and handoff (2026-12-08, the osmena pins at `2106e9b`)
 

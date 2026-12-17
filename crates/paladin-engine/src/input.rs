@@ -65,7 +65,9 @@ pub(crate) fn to_servo(input: EngineInput) -> Option<InputEvent> {
         EngineInput::ImeDismissed => InputEvent::Ime(ImeEvent::Dismissed),
         EngineInput::FilesHovered { .. }
         | EngineInput::FilesLeft
-        | EngineInput::FilesDropped { .. } => return None,
+        | EngineInput::FilesDropped { .. }
+        // Sent only to an engine whose `INFO.pinch_zoom` is true.
+        | EngineInput::Pinch { .. } => return None,
     })
 }
 

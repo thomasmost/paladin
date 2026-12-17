@@ -8,6 +8,16 @@ releases yet; `Unreleased` holds everything on `main`.
 
 ### Added
 
+- A tab folder has "New tab in folder", first in the menu of its chip:
+  the Launch Panel opens, and what it opens lands at the folder's end
+  (osmena `a412e6f`).
+- A tab folder has an icon. The dialog that names a folder ("Move to
+  folder…", and a folder's "Rename…") shows a palette of 24 outline
+  icons, the folder first and chosen to begin with; the chip leads with
+  the pick, and it is kept across restarts (osmena).
+- The address bar of a tab leads with an icon: the page's own at rest,
+  and while typing the icon of what Enter opens, a globe for a site
+  with no icon kept, a magnifier for a search (osmena).
 - The Diagnostics panel, from the View and window menus and by its
   shortcut, with a `diagnostics/` folder in the data directory: a run
   log, and a report of a panic, a hang, a stuck pointer or a crashed
@@ -21,6 +31,19 @@ releases yet; `Unreleased` holds everything on `main`.
 
 ### Changed
 
+- An expanded tab folder is one shape in the strip: its chip and its
+  tabs share one body (osmena `a412e6f`).
+- The Launch Panel's field shows the icon of the site it completes to
+  for any site that ever kept one; it showed a globe unless the site
+  was a bookmark or among the most visited (osmena).
+- Moving the pointer over a page no longer redraws the window; the
+  session and the history are written on a thread of their own, and
+  only when they changed; the address bar's and the Launch Panel's
+  matches are worked out when the typing changes, not on every frame;
+  frames are paced to the display's refresh by the shell (osmena).
+- A touchpad's pinch on macOS steps the page zoom half as fast as it
+  did (osmena). It still zooms about no point: Servo 0.7.0 cannot
+  magnify a page about one, so `INFO.pinch_zoom` is false.
 - A window that is covered or minimised draws nothing until it is seen
   again, and the tab strip's spinner turns for the active tab only
   (osmena).

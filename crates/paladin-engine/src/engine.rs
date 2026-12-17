@@ -39,6 +39,9 @@ pub static INFO: EngineInfo = EngineInfo {
     // Servo 0.7.0 does not say which keys a page left alone, so a
     // shortcut's key runs the browser's command and never reaches the page.
     unhandled_keys: false,
+    // Servo 0.7.0 has no way to magnify a page about a point, so a
+    // touchpad's pinch steps the page zoom, as before.
+    pinch_zoom: false,
 };
 
 #[derive(Clone)]

@@ -73,8 +73,9 @@ sibling; this repository holds what is Servo's.
   menu imports and exports an HTML bookmarks file; bookmarks appear
   among the address bar's suggestions with a star.
 - **Tab folders and bookmark groups.** Fold a selection of tabs behind
-  one chip in the strip, or bookmark it as a named group to reopen from
-  the menu.
+  one chip in the strip, with a name and an icon of your choosing, open
+  a new tab straight into a folder from its chip's menu, or bookmark a
+  selection as a named group to reopen from the menu.
 - **A right-click menu.** Open a link in a new tab or window, copy a
   link or image address, cut, copy, paste, or select all; what Servo
   cannot do yet (save, print, inspect) is left out.
